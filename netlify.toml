@@ -1,0 +1,11 @@
+# VoxClutch is a local-only Flask app, so Netlify can't run its Python backend.
+# This build publishes the dashboard UI as static files: it renders the Jinja
+# template (templates/index.html) to dist/index.html and copies static/ next to it.
+# The /api/* endpoints don't exist on Netlify, so the dashboard's buttons won't work.
+# Netlify installs requirements.txt automatically, which provides Jinja2 (via Flask).
+[build]
+  command = "rm -rf dist && mkdir -p dist && cp -r static dist/static && python3 -c \"import jinja2; env = jinja2.Environment(loader=jinja2.FileSystemLoader('templates'), autoescape=True); open('dist/index.html', 'w', encoding='utf-8').write(env.get_template('index.html').render(remote_preview=False))\""
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.13"
